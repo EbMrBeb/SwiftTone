@@ -34,7 +34,7 @@ It's a native app written in Rust, so it opens instantly and stays light, and it
 - **Batch conversion in parallel.** SwiftTone spreads the work across your CPU cores and converts several files at the same time, so a big folder finishes far faster than with a one-at-a-time converter.
 - **10 output formats.** MP3, WMA, WAV, FLAC, AAC, M4A, OGG, OPUS, AIFF and ALAC, each one a single click away.
 - **Pull audio out of video.** Drop in MP4, MOV, MKV, AVI or WebM files and SwiftTone saves just the soundtrack.
-- **Drag and drop.** Drop files or entire folders onto the window, or use **Add audio** and **Add folder**.
+- **Drag and drop.** Drop files or entire folders onto the window, even while a batch is running, or use **Add audio** and **Add folder**. You can also drop them onto the SwiftTone icon in the Dock, Finder, or on a Windows shortcut, or use **Open with**. If SwiftTone is already open, the files go into the open window.
 - **Per-format settings.** Choose a format to open its settings: bitrate (Optimal, or 320 down to 64 kbps), sample rate (original, 48 kHz, 44.1 kHz or 22.05 kHz), channels (same as source, stereo or mono) and bit depth for lossless formats.
 - **Join files into one.** Merge a batch of clips into a single file.
 - **Normalize volume.** Optional EBU R128 loudness normalization (FFmpeg `loudnorm`) so every track plays at a consistent level.
@@ -43,6 +43,8 @@ It's a native app written in Rust, so it opens instantly and stays light, and it
 - **Save where you want.** Output goes next to the originals by default, or pick any output folder. One click opens the folder when the batch is done.
 - **Cancel anytime.** Stop a running batch whenever you want.
 - **Windows right-click menu.** Convert files and whole folders straight from File Explorer, 7-Zip style. [More below.](#windows-right-click-menu)
+- **Automatic updates.** SwiftTone checks GitHub for a new version at most once a day (or right away with **Check for updates**). Updates download only the small app, never FFmpeg, and every download is checked against a published SHA-256 checksum before it's installed.
+- **Windows installer includes FFmpeg.** Install once and start converting, nothing else to download.
 - **Universal Mac app.** One build runs natively on both Apple Silicon and Intel Macs.
 
 ## Download
@@ -54,10 +56,13 @@ Grab the latest version from the [**Releases page**](https://github.com/EbMrBeb/
 | **macOS** | [`SwiftTone-Installer-Mac.pkg`](https://github.com/EbMrBeb/SwiftTone/releases/latest/download/SwiftTone-Installer-Mac.pkg) | Installer. Puts SwiftTone in your Applications folder. |
 | macOS | [`SwiftTone-Mac.dmg`](https://github.com/EbMrBeb/SwiftTone/releases/latest/download/SwiftTone-Mac.dmg) | Disk image. Drag SwiftTone into Applications. |
 | macOS | [`SwiftTone-Mac.zip`](https://github.com/EbMrBeb/SwiftTone/releases/latest/download/SwiftTone-Mac.zip) | Just the `.app`, zipped. |
-| **Windows** | [`SwiftTone-Setup-Windows.exe`](https://github.com/EbMrBeb/SwiftTone/releases/latest/download/SwiftTone-Setup-Windows.exe) | Installer (recommended). No admin rights needed. |
+| **Windows** | [`SwiftTone-Setup-Windows.exe`](https://github.com/EbMrBeb/SwiftTone/releases/latest/download/SwiftTone-Setup-Windows.exe) | Installer (recommended). Includes FFmpeg (about 48 MB). No admin rights needed. |
 | Windows | [`SwiftTone-Windows.zip`](https://github.com/EbMrBeb/SwiftTone/releases/latest/download/SwiftTone-Windows.zip) | Portable version. Unzip and run, nothing to install. |
+| Both | [`SHA256SUMS.txt`](https://github.com/EbMrBeb/SwiftTone/releases/latest/download/SHA256SUMS.txt) | Checksums for every file, used by the updater. |
 
-**Requirements:** macOS 11 Big Sur or newer (Apple Silicon or Intel), or 64-bit Windows 10 or newer. SwiftTone also needs FFmpeg, which takes about a minute to set up. See below.
+**Requirements:** macOS 11 Big Sur or newer (Apple Silicon or Intel), or 64-bit Windows 10 or newer. The Windows installer includes FFmpeg. On Mac (and with the portable Windows zip) you install FFmpeg yourself, which takes about a minute. See below.
+
+See the [changelog](CHANGELOG.md) for what's new in each version.
 
 ## Installation
 
@@ -82,10 +87,11 @@ Grab the latest version from the [**Releases page**](https://github.com/EbMrBeb/
 **Installer (recommended)**
 
 1. Run **`SwiftTone-Setup-Windows.exe`**. It installs for your Windows account only, so you don't need administrator rights.
-2. The wizard can add Start Menu and Desktop shortcuts, turn on the File Explorer right-click menu, and **install FFmpeg for you** using `winget`.
-3. If SmartScreen shows "Windows protected your PC", click **More info → Run anyway**. The installer isn't code-signed yet.
+2. **FFmpeg comes included**, so SwiftTone can convert right away. The wizard can also add a Desktop shortcut and turn on the File Explorer right-click menu, and it adds SwiftTone to the **Open with** list for audio files without changing your default player.
+3. SwiftTone shows up in the Start menu and in **Apps & features** like any normal program. Running a newer setup over an older install upgrades it.
+4. If SmartScreen shows "Windows protected your PC", click **More info → Run anyway**. The installer isn't code-signed yet.
 
-To uninstall: **Settings → Apps → Installed apps → SwiftTone**. Removing SwiftTone doesn't remove FFmpeg.
+To uninstall: **Settings → Apps → Installed apps → SwiftTone**. The uninstaller removes everything SwiftTone added, including its FFmpeg copy and the right-click menu.
 
 **Portable**
 
@@ -95,17 +101,26 @@ Unzip **`SwiftTone-Windows.zip`** and double-click `SwiftTone.exe`. Then set up 
 winget install ffmpeg
 ```
 
-Or download the "release essentials" build from [gyan.dev/ffmpeg/builds](https://www.gyan.dev/ffmpeg/builds/), open its `bin` folder, and copy `ffmpeg.exe` and `ffprobe.exe` next to `SwiftTone.exe`.
+Or download the "release essentials" build from [gyan.dev/ffmpeg/builds](https://www.gyan.dev/ffmpeg/builds/), open its `bin` folder, and copy `ffmpeg.exe` and `ffprobe.exe` next to `SwiftTone.exe` (or into a folder named `ffmpeg` next to it).
 
 > [!TIP]
 > If SwiftTone can't find FFmpeg, it shows a notice at the top of the window telling you what's missing, so you'll know right away.
 
 ## Usage
 
-1. **Add your files.** Drag them onto the window, or click **+ Add audio** / **Add folder**.
+1. **Add your files.** Drag them onto the window or the SwiftTone icon, or click **+ Add audio** / **Add folder**.
 2. **Pick a format.** Click one of the buttons along the bottom (`to MP3`, `to FLAC`, and so on).
 3. **Adjust settings if you want.** Bitrate, sample rate, channels, bit depth, output folder, join into one file, normalize volume. The defaults are best quality with the original sample rate and channels, so you can also just hit convert.
 4. **Convert.** Progress shows per file. When it's done, click **Open output folder**.
+
+## Updates
+
+Starting with **1.1.0**, SwiftTone updates itself. It checks GitHub at most once a day, and the **Check for updates** button in the header checks right away. When a new version is out, a banner offers **Update now**, **Release notes**, **Skip this version** and **Later**. Updating downloads only the small app (about 5 MB on Windows, 9 MB on Mac), verifies it against the release's `SHA256SUMS.txt`, swaps it in and restarts.
+
+If SwiftTone can't replace itself (for example a Mac copy installed for all users), it opens the Mac installer or the release page instead.
+
+> [!NOTE]
+> Version 1.0.0 doesn't have the updater, so if you're on 1.0.0, install 1.1.0 once by hand. Updates after that happen automatically.
 
 ## Supported formats
 
@@ -168,9 +183,9 @@ SwiftTone isn't code-signed or notarized yet, so both operating systems show a o
 </details>
 
 <details>
-<summary><b>Why do I need to install FFmpeg separately?</b></summary>
+<summary><b>Do I need to install FFmpeg?</b></summary>
 
-FFmpeg is the industry-standard engine that does the actual decoding and encoding. Keeping it separate keeps SwiftTone's download small and lets you update FFmpeg on your own. On Windows, the installer can set it up for you automatically.
+On Windows, not if you use the installer: it includes FFmpeg. On Mac, and with the portable Windows zip, yes. FFmpeg is the industry-standard engine that does the actual decoding and encoding, and keeping it separate keeps the app download small. Updates never re-download FFmpeg.
 </details>
 
 <details>
