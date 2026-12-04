@@ -6,6 +6,16 @@ What changed in each version of SwiftTone Audio Converter, newest first.
 
 Nothing yet.
 
+## [1.2.0] - 2026-12-04
+
+### Changed
+- Clicking the + in the middle of an empty list now opens your computer's file browser to pick files.
+- Updates still download only the small app, except for a copy that is installed where your account cannot write (an all-users install in Program Files on Windows, or the Mac installer package on Mac): that is updated with the full installer.
+
+### Fixed
+- Windows: setup no longer fails with "Error opening file for writing" when installing to Program Files. You can now choose to install for just you (no administrator rights) or for all users (Windows asks for permission), and setup checks that it can write to the folder before it starts. If SwiftTone is open, setup closes it for you instead of failing, and the uninstaller does the same.
+- Windows: SwiftTone installed in Program Files now updates through the installer (Windows asks for permission) instead of failing to replace itself.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
@@ -59,6 +69,7 @@ Nothing yet.
 - SwiftTone needs FFmpeg. If it is missing, a notice at the top of the window explains how to get it.
 - The app is not code-signed or notarized, so your computer shows a one-time warning the first time you open it.
 
-[Unreleased]: https://github.com/EbMrBeb/SwiftTone/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/EbMrBeb/SwiftTone/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/EbMrBeb/SwiftTone/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/EbMrBeb/SwiftTone/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/EbMrBeb/SwiftTone/releases/tag/v1.0.0
